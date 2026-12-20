@@ -21,5 +21,5 @@ jobs:
         run: |
           actual="$(python main.py)"
           echo "Script output: $actual"
-          test "$actual" = "hello from cicd!"
+          test "$actual" = "Hello from cicd!"
 
