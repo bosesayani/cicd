@@ -1,6 +1,13 @@
-def main():
-    print("Hello from cicd!")
+from fastapi import FastAPI
+
+app = FastAPI()
 
 
-if __name__ == "__main__":
-    main()
+@app.get("/")
+def greeting():
+    return {"message": "Hello from cicd!"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
