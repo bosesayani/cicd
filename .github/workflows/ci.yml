@@ -27,4 +27,44 @@ jobs:
           uv run --no-sync ruff format --check .
       - name: Run tests
         run: uv run --no-sync python -m pytest
+      - name: Build and test the container
+        run: |
+          docker build -t "cicd:${GITHUB_SHA}" .
+          docker run -d --name cicd-ci -p 127.0.0.1:8001:8001 "cicd:${GITHUB_SHA}"
+          if ! curl -fsS --retry 10 --retry-connrefused --max-time 5 \
+            http://127.0.0.1:8001/health; then
+            docker logs cicd-ci
+            exit 1
+          fi
+      - name: Save the tested image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save -o cicd-image.tar "cicd:${GITHUB_SHA}"
+      - name: Upload the tested image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cicd-image
+          path: cicd-image.tar
+          retention-days: 1
 
+  publish-image:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Download the tested image
+        uses: actions/download-artifact@v5
+        with:
+          name: cicd-image
+      - name: Publish to GitHub Container Registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker load -i cicd-image.tar
+          docker tag "cicd:${GITHUB_SHA}" "$image"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
