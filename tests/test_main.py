@@ -8,7 +8,7 @@ client = TestClient(app)
 def test_greeting():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Hello from cicd!"}
+    assert response.json() == {"message": "Hello from the next release!"}
 
 
 def test_health(monkeypatch):
