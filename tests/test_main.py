@@ -11,7 +11,8 @@ def test_greeting():
     assert response.json() == {"message": "Hello from cicd!"}
 
 
-def test_health():
+def test_health(monkeypatch):
+    monkeypatch.setenv("APP_REVISION", "test-revision")
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "revision": "test-revision"}

@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 
 app = FastAPI()
@@ -10,4 +12,4 @@ def greeting():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "revision": os.getenv("APP_REVISION", "local")}
