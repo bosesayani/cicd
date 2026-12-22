@@ -7,7 +7,7 @@ app = FastAPI()
 
 @app.get("/")
 def greeting():
-    return {"message": "Hello from cicd!"}
+    return {"message": "Hello from the next release!"}
 
 
 @app.get("/health")
